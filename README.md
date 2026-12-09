@@ -1,7 +1,7 @@
 # Kafka Connect Toolkit
 
 [![CI](https://github.com/Finverity/kafka-connect-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Finverity/kafka-connect-toolkit/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/@finverity/kafka-connect-toolkit.svg)](https://www.npmjs.com/package/@finverity/kafka-connect-toolkit)
+[![Release](https://img.shields.io/github/v/release/Finverity/kafka-connect-toolkit)](https://github.com/Finverity/kafka-connect-toolkit/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/)
 
@@ -89,26 +89,23 @@ The bundled [`examples/docker-compose.yml`](examples/docker-compose.yml) runs Po
 
 ## Installation
 
+The package is distributed as a tarball attached to each [GitHub Release](https://github.com/Finverity/kafka-connect-toolkit/releases)
+(it is not published to the npm registry). Pin the version you want:
+
 ```bash
 # as a dev dependency of the project that owns the configuration (recommended)
-npm i -D @finverity/kafka-connect-toolkit
+npm i -D https://github.com/Finverity/kafka-connect-toolkit/releases/download/v1.0.0/finverity-kafka-connect-toolkit-1.0.0.tgz
 npx kafka-connect-toolkit --help
 
-# without installing
-npx @finverity/kafka-connect-toolkit --help
+# yarn v1
+yarn add -D https://github.com/Finverity/kafka-connect-toolkit/releases/download/v1.0.0/finverity-kafka-connect-toolkit-1.0.0.tgz
 
 # globally
-npm i -g @finverity/kafka-connect-toolkit
+npm i -g https://github.com/Finverity/kafka-connect-toolkit/releases/download/v1.0.0/finverity-kafka-connect-toolkit-1.0.0.tgz
 kafka-connect-toolkit --help
 ```
 
 The package installs two equivalent binaries: `kafka-connect-toolkit` and the short `kct`.
-
-Until the package is published on npm, install the tarball attached to the GitHub Release:
-
-```bash
-npm i https://github.com/Finverity/kafka-connect-toolkit/releases/download/v1.0.0/finverity-kafka-connect-toolkit-1.0.0.tgz
-```
 
 To read secrets from AWS Secrets Manager, also install the optional peer dependency:
 
@@ -355,8 +352,8 @@ npm run e2e:down
 1. Bump `version` in `package.json` and add a [`CHANGELOG.md`](CHANGELOG.md) entry; merge to `main`.
 2. Tag the merge commit `vX.Y.Z` (matching `package.json`) and push the tag.
 3. The [release workflow](.github/workflows/release.yml) lints, type-checks, tests, builds and
-   packs. It **always** attaches the tarball to the GitHub Release, and publishes to npm with
-   provenance **when the `NPM_TOKEN` secret is set**.
+   packs, then attaches the tarball to the GitHub Release. Nothing is published to the npm
+   registry.
 
 ## Contributing
 
