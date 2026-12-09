@@ -1,0 +1,22 @@
+orders_service:
+  db_name: orders_db
+  connector_name: <%= project_name %>-orders-all-events-connector
+  tables:
+    - orders
+    - order_items
+  enum_columns:
+    orders:
+      - status
+  column_exclude_list: orders.internal_note, order_items.cost_price
+  custom_connector_properties:
+    snapshot.fetch.size: 5000
+  data_sharing:
+    orders_to_billing:
+      source_table: orders
+      target_database: billing_service
+      columns:
+        - id
+        - customer_id
+        - total
+        - status
+        - deleted_at

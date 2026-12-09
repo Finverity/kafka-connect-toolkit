@@ -1,0 +1,12 @@
+# Values in <%= %> come from the environment (see .env.example) — never commit secrets here.
+kafka_connect:
+  kafka_connect_url: <%= kafka_connect_url %>
+  db_host: <%= base_db_host %>
+  db_port: <%= base_db_port %>
+  db_user: <%= base_db_username %>
+  db_password: <%= base_db_password %>
+
+# Applied under every service; a service overrides any of them.
+default_connector_settings:
+  topic_prefix: dbz.<%= project_name %>
+  snapshot_mode: when_needed

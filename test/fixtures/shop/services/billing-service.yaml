@@ -1,0 +1,3 @@
+# Target-only database: no connector_name, so no source connector.
+billing_service:
+  db_name: billing_db

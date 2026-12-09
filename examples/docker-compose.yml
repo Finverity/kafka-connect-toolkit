@@ -1,0 +1,90 @@
+# Local playground and end-to-end test stack:
+# PostgreSQL (logical WAL) + Kafka (KRaft, single node) + Kafka Connect with the Debezium
+# PostgreSQL source and the Confluent JDBC sink.
+#
+#   docker compose -f examples/docker-compose.yml up -d --wait
+#   cp examples/quickstart/.env.example .env && npx kafka-connect-toolkit prepare -c examples/quickstart/config.yaml
+#   npx kafka-connect-toolkit sync -c examples/quickstart/config.yaml
+#
+# Host ports are deliberately unusual so the stack can run next to other local stacks.
+name: kct-e2e
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    command: ['postgres', '-c', 'wal_level=logical', '-c', 'max_replication_slots=10', '-c', 'max_wal_senders=10']
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - '127.0.0.1:${KCT_POSTGRES_PORT:-25432}:5432'
+    volumes:
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  kafka:
+    image: confluentinc/cp-kafka:7.8.0
+    environment:
+      CLUSTER_ID: kct-e2e-cluster-0000001
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:${KCT_KAFKA_PORT:-29192}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports:
+      - '127.0.0.1:${KCT_KAFKA_PORT:-29192}:9092'
+    healthcheck:
+      test: ['CMD-SHELL', 'kafka-broker-api-versions --bootstrap-server localhost:29092 >/dev/null 2>&1']
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  kafka-connect:
+    image: confluentinc/cp-kafka-connect:8.0.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: kafka:29092
+      CONNECT_REST_ADVERTISED_HOST_NAME: kafka-connect
+      CONNECT_GROUP_ID: kct-e2e-connect
+      CONNECT_CONFIG_STORAGE_TOPIC: connect-configs
+      CONNECT_OFFSET_STORAGE_TOPIC: connect-offsets
+      CONNECT_STATUS_STORAGE_TOPIC: connect-status
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_PLUGIN_PATH: /usr/share/java,/usr/share/confluent-hub-components
+      CONNECT_LOG4J_LOGGERS: org.reflections=ERROR
+      CONNECT_HEAP_OPTS: -Xms256m -Xmx1g
+    command:
+      - bash
+      - -c
+      - |
+        confluent-hub install --no-prompt debezium/debezium-connector-postgresql:3.1.2
+        confluent-hub install --no-prompt confluentinc/kafka-connect-jdbc:10.8.4
+        /etc/confluent/docker/run
+    ports:
+      - '127.0.0.1:${KCT_CONNECT_PORT:-28083}:8083'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -sf http://localhost:8083/connector-plugins | grep -q PostgresConnector']
+      interval: 10s
+      timeout: 10s
+      retries: 40
+      start_period: 30s

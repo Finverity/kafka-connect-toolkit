@@ -1,0 +1,22 @@
+customers_service:
+  db_name: customers_db
+  connector_name: <%= project_name %>-customers-all-events-connector
+  snapshot_mode: initial
+  tables:
+    - customers
+    - addresses
+  column_exclude_list: customers.password_hash, customers.reset_token
+  data_sharing:
+    customers_to_orders:
+      source_table: customers
+      target_database: orders_service
+      target_table: customer_replicas
+      columns:
+        - uuid
+        - name
+        - email
+        - deleted_at
+    addresses_to_billing:
+      source_table: addresses
+      target_database: billing_service
+      primary_key_field: address_id

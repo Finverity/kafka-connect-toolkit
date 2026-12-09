@@ -1,0 +1,7 @@
+# A configuration without templates: renders even when no credentials could be loaded.
+kafka_connect:
+  kafka_connect_url: http://connect:8083
+
+connectors:
+  notes_service:
+    db_name: notes_db

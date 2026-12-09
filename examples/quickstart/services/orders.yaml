@@ -1,0 +1,18 @@
+orders_service:
+  db_name: orders
+  # Present → a Debezium source connector captures `tables`.
+  connector_name: orders-source
+  tables:
+    - customers
+    - orders
+  # Never captured (Debezium needs table.column; the schema is added for you).
+  column_exclude_list: customers.email
+
+  data_sharing:
+    customers_to_billing:
+      source_table: customers
+      target_database: billing_service
+      columns:
+        - id
+        - name
+        - status

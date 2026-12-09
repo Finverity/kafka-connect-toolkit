@@ -1,0 +1,6 @@
+# Root configuration: base settings and one !include per service.
+base: !include base.yaml
+services:
+  orders_service: !include services/orders-service.yaml
+  customers_service: !include services/customers-service.yaml
+  billing_service: !include services/billing-service.yaml

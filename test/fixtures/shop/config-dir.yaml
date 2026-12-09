@@ -1,0 +1,3 @@
+# Same services, loaded all at once (file-name order).
+base: !include base.yaml
+services: !include_dir services

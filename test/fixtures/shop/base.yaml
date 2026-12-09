@@ -1,0 +1,16 @@
+kafka_connect:
+  kafka_connect_url: <%= kafka_connect_url %>
+  db_host: <%= base_db_host %>
+  db_port: <%= base_db_port %>
+  db_user: <%= base_db_username %>
+  db_password: <%= base_db_password %>
+
+default_connector_settings:
+  database_server_name: <%= project_name %>_events
+  topic_prefix: dbz.<%= project_name %>
+  heartbeat_interval_ms: 30000
+  snapshot_mode: when_needed
+  tasks_max: 1
+
+naming:
+  source_connector: '<%= project_name %>-connector-{service}-all-events'

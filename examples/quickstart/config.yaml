@@ -1,0 +1,3 @@
+# Root configuration: base settings + one file per service.
+base: !include base.yaml
+services: !include_dir services

@@ -1,0 +1,77 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Never paste passwords, tokens or `render --show-secrets` output** — use the masked `render` output.
+        Security problems go to a private advisory instead: see SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The command(s) and a minimal configuration (YAML) that reproduce the problem.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: The output with `-d` (debug). Redact host names if needed.
+      render: text
+  - type: textarea
+    id: rendered
+    attributes:
+      label: Rendered connector (optional)
+      description: '`kafka-connect-toolkit render -c config.yaml` for the affected connector (secrets are masked by default).'
+      render: json
+  - type: input
+    id: toolkit-version
+    attributes:
+      label: Toolkit version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: usage
+    attributes:
+      label: How do you use it
+      options:
+        - CLI
+        - Library (runCli / Application)
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      placeholder: '22.11.0'
+    validations:
+      required: true
+  - type: input
+    id: platform-versions
+    attributes:
+      label: Kafka Connect, Debezium, JDBC sink and PostgreSQL versions
+      placeholder: cp-kafka-connect 8.0.0, Debezium 3.1.2, Confluent JDBC 10.8.4, PostgreSQL 15
+  - type: dropdown
+    id: secret-provider
+    attributes:
+      label: Credential source
+      options:
+        - Environment variables
+        - aws
+        - vault
+        - kubernetes
+        - conjur
+        - cyberark
+        - Custom provider
